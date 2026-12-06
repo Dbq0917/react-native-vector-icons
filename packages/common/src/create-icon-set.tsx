@@ -1,7 +1,7 @@
 import React, { forwardRef, type Ref, useEffect } from 'react';
 import { Platform, Text, type TextProps, type TextStyle } from 'react-native';
 
-import { createIconSourceCache, type ImageResult } from './create-icon-source-cache';
+import { getSharedIconSourceCache, type ImageResult } from './create-icon-source-cache';
 import { DEFAULT_ICON_COLOR, DEFAULT_ICON_SIZE } from './defaults';
 import { dynamicLoader } from './dynamicLoading/dynamic-font-loading';
 import { isDynamicLoadingEnabled } from './dynamicLoading/dynamic-loading-setting';
@@ -157,8 +157,6 @@ export function createIconSet<GM extends GlyphMap>(
   ));
   WrappedIcon.displayName = `Icon(${postScriptName})`;
 
-  const imageSourceCache = createIconSourceCache();
-
   const getImageSource: GetImageSourceIconFunc<keyof GM> = async (
     name: keyof GM,
     sizeOrOptions?: number | GetImageSourceOptions,
@@ -169,7 +167,7 @@ export function createIconSet<GM extends GlyphMap>(
       await dynamicLoader.loadFontAsync(fontReference, fontSource);
     }
     const options = typeof sizeOrOptions === 'object' ? sizeOrOptions : { size: sizeOrOptions, color };
-    return getImageSourceImpl(imageSourceCache, fontReference, resolveGlyph(name), options);
+    return getImageSourceImpl(getSharedIconSourceCache(), fontReference, resolveGlyph(name), options);
   };
 
   const getImageSourceSync: GetImageSourceSyncIconFunc<keyof GM> = (
@@ -178,7 +176,7 @@ export function createIconSet<GM extends GlyphMap>(
     color?: TextStyle['color'],
   ) => {
     const options = typeof sizeOrOptions === 'object' ? sizeOrOptions : { size: sizeOrOptions, color };
-    return getImageSourceSyncImpl(imageSourceCache, fontReference, resolveGlyph(name), options);
+    return getImageSourceSyncImpl(getSharedIconSourceCache(), fontReference, resolveGlyph(name), options);
   };
 
   const IconNamespace = Object.assign(WrappedIcon, {
