@@ -40,6 +40,13 @@ export type IconComponent<GM extends GlyphMap> = React.FC<
 > & {
   getImageSource: GetImageSourceIconFunc<keyof GM>;
   getImageSourceSync: GetImageSourceSyncIconFunc<keyof GM>;
+  /**
+   * The glyph map backing this component. Consumers that build a searchable
+   * index should use this as the source of truth instead of maintaining a
+   * second copy of the names.
+   */
+  glyphMap: GM;
+  getGlyphNames: () => (keyof GM)[];
 };
 
 export type CreateIconSetOptions = {
@@ -184,6 +191,8 @@ export function createIconSet<GM extends GlyphMap>(
   const IconNamespace = Object.assign(WrappedIcon, {
     getImageSource,
     getImageSourceSync,
+    glyphMap,
+    getGlyphNames: () => Object.keys(glyphMap) as (keyof GM)[],
   });
 
   return IconNamespace;

@@ -11,7 +11,7 @@ import {
   View,
 } from 'react-native';
 
-import { iconSets as ICON_SETS, type IconName, type IconSet } from './IconSets';
+import { iconSets as ICON_SETS, type IconName, type IconSet, useIconIndex } from './IconSets';
 
 const styles = StyleSheet.create({
   container: {
@@ -71,8 +71,13 @@ const getFilteredGlyphNames = (iconStyle: string | undefined, iconSet: IconSet, 
 };
 
 export const IconList = ({ iconName, iconStyle = undefined }: { iconName: IconName; iconStyle?: string }) => {
+  useIconIndex();
   const iconSet = ICON_SETS[iconName];
   const [filter, setFilter] = useState('');
+
+  if (!iconSet) {
+    return <View style={styles.container} />;
+  }
 
   useEffect(() => {
     if (Platform.OS !== 'macos') {
@@ -136,8 +141,9 @@ export const MultiIconList = ({
   iconName: IconName;
   navigator: (iconStyle: string, iconName: IconName) => void;
 }) => {
+  useIconIndex();
   const iconSet = ICON_SETS[iconName];
-  if (!iconSet.meta) {
+  if (!iconSet?.meta) {
     throw new Error(`Icon ${iconName} has no Meta how did we get here?`);
   }
 
